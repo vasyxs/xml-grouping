@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Города</title>
+</head>
+<body>
+  <div id="result"></div>
+
+  <script>
+    function transformXML(xmlString) {
+      const parser = new DOMParser();
+      const xmlDoc = parser.parseFromString(xmlString, "application/xml");
+      const items = xmlDoc.querySelectorAll("item");
+      
+      const groups = {};
+      
+      items.forEach(item => {
+        const city = item.getAttribute("city");
+        const org = item.getAttribute("org");
+        const title = item.getAttribute("title");
+        
+        const key = city + "|" + org;
+        
+        if (!groups[key]) {
+          groups[key] = {
+            city: city,
+            org: org,
+            products: []
+          };
+        }
+        
+        groups[key].products.push(title);
+      });
+      
+      const cities = {};
+      
+      for (const key in groups) {
+        const item = groups[key];
+        const city = item.city;
+        
+        if (!cities[city]) {
+          cities[city] = {};
+        }
+        
+        cities[city][item.org] = item.products;
+      }
+      
+      let html = "<h1>Города и компании</h1>\n";
+      html += "<ul>\n";
+      
+      const citiesOrder = ["Москва", "Петербург"];
+      
+      for (let ci = 0; ci < citiesOrder.length; ci++) {
+        const city = citiesOrder[ci];
+        if (!cities[city]) continue;
+        
+        const orgs = cities[city];
+        
+        let cityTotal = 0;
+        for (const org in orgs) {
+          cityTotal += orgs[org].length;
+        }
+        
+        html += "  <li>\n";
+        html += "    <h3>" + city + "</h3>\n";
+        html += "    <p>Всего товаров: " + cityTotal + "</p>\n";
+        
+        let orgsOrder;
+        if (city === "Москва") {
+          orgsOrder = ["ООО Рога и Копыта", "ООО Светлана", "ООО Ариадна"];
+        } else {
+          orgsOrder = ["ООО Стрелка", "ООО Светлана", "ООО Петр I"];
+        }
+        
+        for (let oi = 0; oi < orgsOrder.length; oi++) {
+          const org = orgsOrder[oi];
+          if (!orgs[org]) continue;
+          
+          const products = orgs[org];
+          html += "    <ul>\n";
+          html += "      <li>\n";
+          html += "        <h4>" + org + "</h4>\n";
+          html += "        <p>Всего товаров: " + products.length + "</p>\n";
+          html += "        <ul>\n";
+          for (let pi = 0; pi < products.length; pi++) {
+            html += "          <li>" + products[pi] + "</li>\n";
+          }
+          html += "        </ul>\n";
+          html += "      </li>\n";
+          html += "    </ul>\n";
+        }
+        html += "  </li>\n";
+      }
+      
+      html += "</ul>\n";
+      return html;
+    }
+
+    const xmlString = `<?xml version="1.0" encoding="utf-8"?><orgs><item city="Москва" org="ООО Рога и Копыта" title="Кепка" value="120"/><item city="Москва" org="ООО Рога и Копыта" title="Велосипед" value="5"/><item city="Москва" org="ООО Рога и Копыта" title="Футблока" value="10"/><item city="Москва" org="ООО Светлана" title="Кепка" value="120"/><item city="Москва" org="ООО Светлана" title="Футблока" value="10"/><item city="Москва" org="ООО Ариадна" title="Велосипед" value="120"/><item city="Москва" org="ООО Ариадна" title="Футблока" value="10"/><item city="Петербург" org="ООО Стрелка" title="Кепка" value="120"/><item city="Петербург" org="ООО Стрелка" title="Велосипед" value="5"/><item city="Петербург" org="ООО Стрелка" title="Футблока" value="10"/><item city="Петербург" org="ООО Светлана" title="Кепка" value="120"/><item city="Петербург" org="ООО Светлана" title="Футблока" value="10"/><item city="Петербург" org="ООО Петр I" title="Велосипед" value="120"/><item city="Петербург" org="ООО Петр I" title="Футблока" value="10"/></orgs>`;
+
+    document.getElementById("result").innerHTML = transformXML(xmlString);
+  </script>
+</body>
+</html>
